@@ -491,15 +491,17 @@ def main() -> None:
     if source_dir.exists() and not any(source_dir.iterdir()):
         source_dir.rmdir()
 
-    # Update manifest with the new last-processed quarter.
+    # Update manifest with the last quarter actually downloaded (may be less than
+    # effective_end if DOL hasn't published the most recent quarter yet).
+    actual_last_fy, actual_last_quarter = max((fy, q) for fy, q, *_ in available_jobs)
     manifest_start_fy = manifest["start_fy"] if manifest else effective_start_fy
     manifest_start_quarter = manifest["start_quarter"] if manifest else effective_start_quarter
     write_manifest(manifest_path, manifest_start_fy,
-                   manifest_start_quarter, effective_end_fy, effective_end_quarter)
+                   manifest_start_quarter, actual_last_fy, actual_last_quarter)
 
     print("Done.")
     print(
-        f"DOL fiscal quarter range processed this run: FY{effective_start_fy} Q{effective_start_quarter} -> FY{effective_end_fy} Q{effective_end_quarter}")
+        f"DOL fiscal quarter range processed this run: FY{effective_start_fy} Q{effective_start_quarter} -> FY{actual_last_fy} Q{actual_last_quarter}")
     print(f"Minimum included calendar year: {args.min_calendar_year}")
     print(f"DOL normalized CSV rows (this run): {total_rows}")
     print(f"DOL combined CSV: {dol_csv_path}")
